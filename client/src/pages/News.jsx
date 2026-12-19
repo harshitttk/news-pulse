@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import axiosInstance from '../utils/axiosInstance'; // Your Axios setup
 import NewsCard from '../components/NewsCard';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../components/SpinnerCard';
 import { useNavigate } from 'react-router-dom';
+import { mockArticles } from '../data/mockNews';
 
 const News = () => {
   const [articles, setArticles] = useState([]);
@@ -15,9 +15,12 @@ const News = () => {
     const fetchNews = async () => {
       try {
         setLoading(true); // Start loading spinner
-        const response = await axiosInstance.get('/api/news');
-        setArticles(response.data.articles);
-      } catch (error) {
+        const preferences = JSON.parse(localStorage.getItem('mockPreferences') || '[]');
+        const selected = preferences.length
+          ? mockArticles.filter((article) => preferences.includes(article.category))
+          : mockArticles;
+        setArticles(selected);
+      } catch {
         toast.error('Error fetching news');
       }finally {
         setLoading(false); // Stop loading spinner after API call

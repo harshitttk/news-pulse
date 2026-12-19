@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import toast from "react-hot-toast"; // Import toast
-import axiosInstance from "../utils/axiosInstance";
 import Title from "../components/Title";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -24,10 +23,10 @@ const Register = () => {
     setLoading(true);
     setClicked(true); // Set clicked state to true to trigger animation
     try {
-      await axiosInstance.post("/api/auth/register", formData);
+      localStorage.setItem('mockUser', JSON.stringify(formData));
       toast.success("User registered successfully!"); // Show success toast
       navigate('/login');
-    } catch (err) {
+    } catch {
       toast.error("Error registering user"); // Show error toast
     }finally {
       setLoading(false); // Reset loading state

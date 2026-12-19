@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast'; // Import toast
-import axiosInstance from '../utils/axiosInstance';
 import { useNavigate } from 'react-router-dom';
 import Title from '../components/Title';
 
@@ -26,15 +25,11 @@ const Preferences = () => {
     setLoading(true);
     setClicked(true); // Set clicked state to true to trigger animation
     try {
-      await axiosInstance.post('/api/news/preferences', { preferences });
+      localStorage.setItem('mockPreferences', JSON.stringify(preferences));
       toast.success('Preferences saved successfully!');
       navigate('/news');
-    } catch (err) {
-      if (err.response && err.response.status === 401) {
-        toast.error('Unauthorized: Please login again.');
-      } else {
-        toast.error('An error occurred while saving preferences.');
-      }
+    } catch {
+      toast.error('An error occurred while saving preferences.');
     }finally {
       setLoading(false); // Reset loading state
       setClicked(false);

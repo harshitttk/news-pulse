@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import axiosInstance from '../utils/axiosInstance';  // Use the axios instance
 import Title from '../components/Title';
 
 const Login = () => {
@@ -22,15 +21,23 @@ const Login = () => {
     setLoading(true);
     setClicked(true); // Set clicked state to true to trigger animation
     try {
-      await axiosInstance.post('/api/auth/login', { username, password });  // Send only username and password
+      const registeredUser = JSON.parse(localStorage.getItem('mockUser') || 'null');
+      const isTestUser = username === 'test' && password === 'test123';
+      const isRegisteredUser =
+        registeredUser &&
+        registeredUser.username === username &&
+        registeredUser.password === password;
+
+      if (!isTestUser && !isRegisteredUser) {
+        toast.error('Invalid username or password');
+        return;
+      }
+
+      localStorage.setItem('mockSession', JSON.stringify({ username }));
       toast.success('Login successful!');
       navigate('/preferences');
-    } catch (err) {
-      if (err.response && err.response.status == 400) {
-        toast.error('Invalid username or password');
-      } else {
-        toast.error('An error occurred. Please try again.');
-      }
+    } catch {
+      toast.error('An error occurred. Please try again.');
     }finally {
       setLoading(false); // Reset loading state
       setClicked(false);
